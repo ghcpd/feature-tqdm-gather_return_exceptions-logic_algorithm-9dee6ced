@@ -92,7 +92,7 @@ class tqdm_asyncio(std_tqdm):
         res = [await f for f in cls.as_completed(ifs, loop=loop, timeout=timeout,
                                                  total=total, **tqdm_kwargs)]
         res.sort()
-        return [v for v, _ in res]
+        return [v for _, v in res]
 
 
 def tarange(*args, **kwargs):
