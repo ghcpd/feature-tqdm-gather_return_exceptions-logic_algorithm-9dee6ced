@@ -1,0 +1,48 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tqdm/tqdm
+- Local repo: /tmp/bugbash_feature-tqdm-gather_return_exceptions-logic_algorithm-9dee6ced_claude-sonnet-4.6_4oyrvn3h/repo  (read & edit files here)
+- Docker container: bugbash-7ae555cd  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading tqdm to the latest version, my async data processing pipeline is returning completely wrong results. I use tqdm to show progress while processing items concurrently, and the actual data values that come back are garbage.
+
+Specifically, I'm getting back what appears to be sequential integer indices (0, 1, 2, 3, ...) instead of the actual computed values my coroutines are returning. It's as if the real return values are being swapped out for some kind of internal counter or position number.
+
+My setup is pretty standard - I have a bunch of async tasks that each do some computation and return a result, and I use tqdm's async features to track progress while they run concurrently. The progress display works perfectly fine and all tasks complete successfully, but when I look at the collected results, they're just wrong.
+
+I checked my own code thoroughly and nothing has changed on my end. Rolled back to the previous tqdm version and everything works perfectly again. So it's definitely something in the latest tqdm update.
+
+Could this be related to some internal sorting or ordering change? Or maybe something about how results are collected after async tasks finish? I noticed the results look suspiciously like range(N) regardless of what the actual coroutine returns, so it seems like somewhere the actual task results are getting lost or replaced during the progress tracking wrapper.
+
+This is causing real problems because my downstream processing depends on the actual computed values, and now it's receiving garbage data. Running Python 3.10.12 on Ubuntu 22.04.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-7ae555cd bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-tqdm-gather_return_exceptions-logic_algorithm-9dee6ced_claude-sonnet-4.6_4oyrvn3h/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-7ae555cd bash -c "cd /repo && python3 -m pytest tests/tests_asyncio.py::test_gather -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-tqdm-gather_return_exceptions-logic_algorithm-9dee6ced_claude-sonnet-4.6_4oyrvn3h/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-tqdm-gather_return_exceptions-logic_algorithm-9dee6ced_claude-sonnet-4.6_4oyrvn3h/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-7ae555cd bash -c "cd /repo && python3 -m pytest tests/tests_asyncio.py::test_gather -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-tqdm-gather_return_exceptions-logic_algorithm-9dee6ced_claude-sonnet-4.6_4oyrvn3h/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
